@@ -1,0 +1,73 @@
+# Kobo news feeds configuration
+# full_article: true = fetch full HTML via go-readability (for JS-heavy sites)
+# full_article: false = use RSS content directly
+
+kobo:
+  host: "root@100.106.252.39"
+  port: "2222"
+  news_dir: "/mnt/onboard/.adds/koreader/news"
+
+proxy:
+  port: 8081
+  cache_ttl: 30m
+  max_articles: 5
+  max_chars: 5000
+
+sync:
+  max_articles: 20
+  max_chars: 15000
+  timeout: 15s
+  workers: 5
+  cache_dir: "~/.cache/kobo-news"
+
+feeds:
+  # Tech Engineering
+  - url: https://netflixtechblog.com/feed
+    name: Netflix TechBlog
+    full_article: false
+
+  - url: https://engineering.atspotify.com/feed/
+    name: Spotify Engineering
+    full_article: true
+
+  - url: https://medium.com/feed/airbnb-engineering
+    name: Airbnb Engineering
+    full_article: false
+
+  - url: https://engineering.fb.com/feed/
+    name: Engineering at Meta
+    full_article: true
+
+  - url: https://stripe.com/blog/feed.rss
+    name: Stripe Blog
+    full_article: true
+
+  - url: https://github.blog/engineering.atom
+    name: GitHub Engineering
+    full_article: true
+
+  # AI/ML
+  - url: https://huggingface.co/blog/feed.xml
+    name: Hugging Face
+    full_article: true
+
+  - url: https://research.google/blog/rss/
+    name: Google Research
+    full_article: true
+
+  - url: https://deepmind.google/blog/feed/basic
+    name: Google DeepMind
+    full_article: true
+
+  - url: https://aws.amazon.com/blogs/machine-learning/feed/
+    name: AWS ML Blog
+    full_article: true
+
+  - url: https://blogs.microsoft.com/ai/feed/
+    name: Microsoft AI
+    full_article: true
+
+  # Personal Development
+  - url: https://thedankoe.com/letters/feed/
+    name: Dan Koe
+    full_article: true
