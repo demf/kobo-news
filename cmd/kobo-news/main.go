@@ -11,6 +11,7 @@ import (
 	"syscall"
 
 	"github.com/demf/kobo-news/internal/config"
+	"github.com/demf/kobo-news/internal/digest"
 	"github.com/demf/kobo-news/internal/proxy"
 	"github.com/demf/kobo-news/internal/sync"
 )
@@ -19,8 +20,10 @@ func main() {
 	if len(os.Args) < 2 {
 		fmt.Fprintf(os.Stderr, "Usage: kobo-news <command>\n\n")
 		fmt.Fprintf(os.Stderr, "Commands:\n")
-		fmt.Fprintf(os.Stderr, "  serve   Start RSS proxy server (:8081)\n")
-		fmt.Fprintf(os.Stderr, "  sync    Download feeds, generate EPUBs, push to Kobo\n")
+		fmt.Fprintf(os.Stderr, "  serve    Start RSS proxy server (:8081)\n")
+		fmt.Fprintf(os.Stderr, "  sync     Download feeds, generate EPUBs, push to Kobo\n")
+		fmt.Fprintf(os.Stderr, "  digest   Fetch feeds and generate digest markdown + articles.jsonl\n")
+		fmt.Fprintf(os.Stderr, "  send     Read digest checkboxes, send selected articles to Kobo\n")
 		os.Exit(1)
 	}
 
@@ -36,6 +39,10 @@ func main() {
 		cmdServe(cfg)
 	case "sync":
 		cmdSync(cfg)
+	case "digest":
+		cmdDigest(cfg)
+	case "send":
+		cmdSend(cfg)
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown command: %s\n", os.Args[1])
 		os.Exit(1)
@@ -97,5 +104,33 @@ func cmdSync(cfg *config.Config) {
 	ctx := context.Background()
 	if err := syncer.Run(ctx); err != nil {
 		log.Fatalf("Sync error: %v", err)
+	}
+}
+
+func cmdDigest(cfg *config.Config) {
+	d := digest.New(cfg)
+	ctx := context.Background()
+	if err := d.Run(ctx); err != nil {
+		log.Fatalf("Digest error: %v", err)
+	}
+}
+
+func cmdSend(cfg *config.Config) {
+	if len(os.Args) < 3 {
+		// Default to latest digest
+		cacheDir := cfg.Sync.CacheDir
+		path := filepath.Join(cacheDir, "latest-digest.md")
+		if _, err := os.Stat(path); err != nil {
+			fmt.Fprintf(os.Stderr, "Usage: kobo-news send <digest.md>\n")
+			fmt.Fprintf(os.Stderr, "No latest-digest.md found. Run 'kobo-news digest' first.\n")
+			os.Exit(1)
+		}
+		os.Args = append(os.Args, path)
+	}
+
+	d := digest.New(cfg)
+	ctx := context.Background()
+	if err := d.Send(ctx, os.Args[2]); err != nil {
+		log.Fatalf("Send error: %v", err)
 	}
 }

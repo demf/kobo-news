@@ -5,7 +5,7 @@
 kobo:
   host: "root@100.106.252.39"
   port: "2222"
-  news_dir: "/mnt/onboard/.adds/koreader/news"
+  news_dir: "/mnt/onboard/Clippings"
 
 proxy:
   port: 8081
